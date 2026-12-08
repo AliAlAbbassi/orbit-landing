@@ -1,10 +1,11 @@
-import { initializeApp, cert, getApps } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
-import { Resend } from 'resend';
-import * as dotenv from 'dotenv';
-import * as readline from 'readline';
+import { initializeApp, cert, getApps } from "firebase-admin/app";
+import { getFirestore } from "firebase-admin/firestore";
+import { Resend } from "resend";
+import * as dotenv from "dotenv";
+import * as readline from "readline";
+import { ContainerIcon } from "lucide-react";
 
-dotenv.config({ path: '.env.local' });
+dotenv.config({ path: ".env.local" });
 
 // Initialize Firebase
 if (!getApps().length) {
@@ -13,7 +14,7 @@ if (!getApps().length) {
     : null;
 
   if (!serviceAccount) {
-    console.error('❌ Firebase service account not found');
+    console.error("❌ Firebase service account not found");
     process.exit(1);
   }
 
@@ -27,7 +28,7 @@ const db = getFirestore();
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 function getWelcomeEmailHtml(): string {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://hoopaudio.com';
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://hoopaudio.com";
 
   return `
 <!DOCTYPE html>
@@ -101,19 +102,19 @@ function getWelcomeEmailHtml(): string {
 }
 
 async function main() {
-  console.log('🚀 Send Welcome Email to All Subscribers\n');
+  console.log("🚀 Send Welcome Email to All Subscribers\n");
 
   const snapshot = await db
-    .collection('email_subscribers')
-    .where('status', '==', 'active')
+    .collection("email_subscribers")
+    .where("status", "==", "active")
     .get();
 
-  const subscribers = snapshot.docs.map(doc => doc.data().email as string);
+  const subscribers = snapshot.docs.map((doc) => doc.data().email as string);
 
   console.log(`📧 Found ${subscribers.length} active subscribers\n`);
 
   if (subscribers.length === 0) {
-    console.log('No subscribers to send to.');
+    console.log("No subscribers to send to.");
     process.exit(0);
   }
 
@@ -122,13 +123,16 @@ async function main() {
     output: process.stdout,
   });
 
-  const confirm = await new Promise<string>(resolve => {
-    rl.question(`Send welcome email to ${subscribers.length} subscribers? (yes/no): `, resolve);
+  const confirm = await new Promise<string>((resolve) => {
+    rl.question(
+      `Send welcome email to ${subscribers.length} subscribers? (yes/no): `,
+      resolve,
+    );
   });
   rl.close();
 
-  if (confirm.toLowerCase() !== 'yes') {
-    console.log('❌ Cancelled');
+  if (confirm.toLowerCase() !== "yes") {
+    console.log("❌ Cancelled");
     process.exit(0);
   }
 
@@ -139,9 +143,9 @@ async function main() {
   for (const email of subscribers) {
     try {
       await resend.emails.send({
-        from: process.env.RESEND_FROM_EMAIL || 'Orbit <onboarding@resend.dev>',
+        from: process.env.RESEND_FROM_EMAIL || "Orbit <onboarding@resend.dev>",
         to: email,
-        subject: 'Welcome to Orbit!',
+        subject: "Welcome to Orbit!",
         html,
       });
       sent++;
@@ -152,7 +156,7 @@ async function main() {
     }
 
     // Rate limiting
-    await new Promise(resolve => setTimeout(resolve, 1100));
+    await new Promise((resolve) => setTimeout(resolve, 1100));
   }
 
   console.log(`\n📊 Done: ${sent} sent, ${failed} failed`);
